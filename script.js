@@ -27,7 +27,9 @@ function safeHTML(s) {
       const raw = url.replace(/&amp;/g, "&");
       return /^(https?:|tg:|line:|mailto:|tel:)/i.test(raw) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">` : "";
     })
-    .replace(/&lt;\/a&gt;/gi, "</a>");
+    .replace(/&lt;\/a&gt;/gi, "</a>")
+    // Editor-escaped characters stay text, even when they resemble allowed markup.
+    .replace(/&amp;(amp|lt|gt|quot);/g, "&$1;");
 }
 
 /* Validate admin-edited image sources. */
@@ -417,7 +419,10 @@ const OddsGuide = (() => {
   /* ---------- example sheet ---------- */
   function renderExample() {
     const card = data.cards.find((c) => c.id === currentCard);
-    if (!card) return;
+    if (!card || card.enabled === false) {
+      sheet.close();
+      return;
+    }
     const tx = text(card);
     const ex = tx.example || { rows: [] };
     const u = ui();
@@ -463,6 +468,7 @@ const OddsGuide = (() => {
   }
 
   function openExample(id, trigger) {
+    if (!data.cards.some((card) => card.id === id && card.enabled !== false)) return;
     currentCard = id;
     renderExample();
     sheet.open(trigger);
@@ -563,7 +569,10 @@ function renderFAQ(faq, dicts) {
   items.forEach((it) => {
     for (const l of Object.keys(dicts)) {
       dicts[l][`faq.item.${it.id}.q`] = escapeHTML((it.q && (it.q[l] || it.q.en)) || "");
-      dicts[l][`faq.item.${it.id}.a`] = safeHTML((it.a && (it.a[l] || it.a.en)) || "");
+      const locale = it.a?.[l] ? l : "en";
+      const answer = it.a?.[locale] || "";
+      dicts[l][`faq.item.${it.id}.a`] = it.plainAnswers?.[locale]
+        ? escapeHTML(answer).replace(/\r?\n/g, "<br />") : safeHTML(answer);
     }
   });
 
@@ -590,7 +599,7 @@ function renderFAQ(faq, dicts) {
 
 /* =========================================================
    INFINITE LOGO TICKER (draggable)
-   • Auto-scrolls forever — hovering does NOT pause it.
+   • Configurable auto-scroll direction, hover pause and wrapping.
    • Users can drag (mouse / touch) or swipe sideways on a
      trackpad; the logos follow, then glide back to auto speed.
    Driven by requestAnimationFrame instead of CSS keyframes.
@@ -598,11 +607,14 @@ function renderFAQ(faq, dicts) {
 const Ticker = (() => {
   const ticker = document.querySelector(".ticker");
   if (!ticker) return { setup() {}, render() {} };
+  const band = ticker.closest(".league-band");
   const track = ticker.querySelector(".ticker__track");
   const original = track.querySelector(".ticker__group");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  let speed = 60;     // auto-scroll speed in px per second
+  let settings = { speedPxPerSec: 60, direction: "left", pauseOnHover: true, infiniteLoop: true };
+  let logosKey = "";
+  let hovered = false;
   let groupW = 0;     // width of one logo group (loop length)
   let offset = 0;     // current translateX (always within -groupW..0)
   let velocity = 0;   // current speed in px/s (negative = moving left)
@@ -610,14 +622,16 @@ const Ticker = (() => {
   let lastX = 0, lastT = 0, dragV = 0;
   let prevFrame = 0;
 
-  const autoSpeed = () => (reduceMotion.matches ? 0 : -speed);
+  const autoSpeed = () => (settings.direction === "right" ? 1 : -1) * settings.speedPxPerSec;
+  const paused = () => reduceMotion.matches || (settings.pauseOnHover && hovered);
+  const finiteDistance = () => Math.max(0, groupW - ticker.clientWidth);
 
   /* clone the group until the track overflows the visible area */
-  function setup() {
+  function setup(reset = false) {
     track.querySelectorAll(".ticker__group[aria-hidden]").forEach((g) => g.remove());
     groupW = original.getBoundingClientRect().width;
-    if (!groupW) return;
-    const copies = Math.ceil(ticker.offsetWidth / groupW) + 1;
+    if (reset) offset = settings.direction === "right" && !settings.infiniteLoop ? -finiteDistance() : 0;
+    const copies = settings.infiniteLoop && groupW ? Math.ceil(ticker.clientWidth / groupW) + 1 : 0;
     for (let i = 0; i < copies; i++) {
       const clone = original.cloneNode(true);
       clone.setAttribute("aria-hidden", "true");
@@ -628,30 +642,45 @@ const Ticker = (() => {
     paint();
   }
 
-  /* rebuild logos from content.leagues, then re-measure once images load */
-  function render(leagues) {
-    if (!leagues) return;
-    speed = Number(leagues.speed) || 60;
-    velocity = autoSpeed();
-    original.innerHTML = "";
-    (leagues.items || [])
-      .filter((it) => it.enabled !== false && safeSrc(it.src))
-      .forEach((it) => {
-        const img = document.createElement("img");
-        img.className = "league";
-        img.src = safeSrc(it.src);
-        img.alt = it.alt || "";
-        img.draggable = false;
-        original.appendChild(img);
-      });
-    const imgs = [...original.querySelectorAll("img")];
-    Promise.all(imgs.map((img) => (img.complete ? null : new Promise((r) => (img.onload = img.onerror = r))))).then(setup);
-    setup();
+  function render(content) {
+    const next = window.LeagueTickerSettings.read(content);
+    const layoutChanged = settings.direction !== next.direction || settings.infiniteLoop !== next.infiniteLoop;
+    const speedChanged = settings.speedPxPerSec !== next.speedPxPerSec;
+    settings = next;
+    if (!dragging && (layoutChanged || speedChanged)) velocity = paused() ? 0 : autoSpeed();
+    ticker.dataset.loop = String(next.infiniteLoop);
+    const logos = next.logos.filter((item) => item.visible && safeSrc(item.imageUrl));
+    const key = JSON.stringify(logos.map((item) => [item.imageUrl, item.name]));
+    if (key === logosKey) {
+      if (layoutChanged) setup(true);
+      return;
+    }
+
+    logosKey = key;
+    band.hidden = !logos.length;
+    const images = logos.map((item) => {
+      const img = document.createElement("img");
+      img.className = "league";
+      img.alt = item.name;
+      img.draggable = false;
+      img.src = safeSrc(item.imageUrl);
+      return img;
+    });
+    original.replaceChildren(...images);
+    setup(layoutChanged);
+    Promise.all(images.map((img) => img.decode().catch(() => {}))).then(() => {
+      if (logosKey !== key || images.some((img) => !original.contains(img))) return;
+      // The rightward one-pass animation starts at the end once image widths are known.
+      setup(!settings.infiniteLoop && settings.direction === "right");
+    });
   }
 
-  /* keep offset inside one group width so the loop is seamless */
   function wrap() {
-    if (!groupW) return;
+    if (!groupW) { offset = 0; return; }
+    if (!settings.infiniteLoop) {
+      offset = Math.max(-finiteDistance(), Math.min(0, offset));
+      return;
+    }
     offset = offset % groupW;
     if (offset > 0) offset -= groupW;
   }
@@ -663,13 +692,17 @@ const Ticker = (() => {
     prevFrame = now;
     if (!dragging && groupW) {
       // ease current velocity back to the auto speed (momentum after a drag)
-      velocity += (autoSpeed() - velocity) * (1 - Math.exp(-dt * 2.5));
+      if (paused()) velocity = 0;
+      else velocity += (autoSpeed() - velocity) * (1 - Math.exp(-dt * 2.5));
       offset += velocity * dt;
       wrap();
       paint();
     }
     requestAnimationFrame(frame);
   }
+
+  ticker.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") hovered = true; });
+  ticker.addEventListener("pointerleave", () => { hovered = false; });
 
   /* drag with mouse / pen / touch */
   ticker.addEventListener("pointerdown", (e) => {
@@ -729,7 +762,7 @@ const Ticker = (() => {
     clearTimeout(resizeT);
     resizeT = setTimeout(setup, 200);
   });
-  window.addEventListener("load", setup);
+  window.addEventListener("load", () => setup());
 
   return { setup, render };
 })();
@@ -747,18 +780,52 @@ function setLang(lang) {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
     const v = dict[key] !== undefined && dict[key] !== "" ? dict[key] : fallback[key];
+    if (key === "hero.title") {
+      const english = el.querySelector(".hero__title-en");
+      const myanmar = el.querySelector(".hero__title-my");
+      if (english && myanmar) {
+        english.innerHTML = 'Get in touch with <span class="hl">Mahar Maung</span>';
+        myanmar.innerHTML = '<span class="hl">မဟာမောင်</span>နှင့် ဆက်သွယ်ပါ';
+        return;
+      }
+    }
     // FAQ keys are pre-sanitised in renderFAQ; other texts allow a few tags
     if (v !== undefined) el.innerHTML = key.startsWith("faq.item.") ? v : safeHTML(v);
   });
-  document.querySelectorAll("#langToggle span").forEach((s) =>
-    s.classList.toggle("active", s.dataset.lang === lang)
+  document.querySelectorAll("#langOptions [data-lang]").forEach((option) =>
+    option.setAttribute("aria-checked", String(option.dataset.lang === lang))
   );
   ContactModal.setLang();
   OddsGuide.setLang();
   localStorage.setItem("mm-lang", lang);
 }
-document.getElementById("langToggle").addEventListener("click", () => {
-  setLang(document.documentElement.lang === "en" ? "my" : "en");
+const langToggle = document.getElementById("langToggle");
+const langOptions = document.getElementById("langOptions");
+langToggle.addEventListener("click", () => {
+  const open = langToggle.getAttribute("aria-expanded") !== "true";
+  langToggle.setAttribute("aria-expanded", String(open));
+  langOptions.hidden = !open;
+});
+langOptions.addEventListener("click", (event) => {
+  const option = event.target.closest("[data-lang]");
+  if (!option) return;
+  setLang(option.dataset.lang);
+  langOptions.hidden = true;
+  langToggle.setAttribute("aria-expanded", "false");
+  langToggle.focus();
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!document.getElementById("langMenu").contains(event.target)) {
+    langOptions.hidden = true;
+    langToggle.setAttribute("aria-expanded", "false");
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !langOptions.hidden) {
+    langOptions.hidden = true;
+    langToggle.setAttribute("aria-expanded", "false");
+    langToggle.focus();
+  }
 });
 
 function scrollPreviewTo(element, { center = false } = {}) {
@@ -786,7 +853,8 @@ const EditHighlight = (() => {
 
   function targets() {
     if (!state || !state.prefix) return [];
-    const selector = state.prefix === "contact-buttons" ? ".contact-buttons .cbtn" : `[data-i18n^="${CSS.escape(state.prefix)}."]`;
+    const selectors = { "contact-buttons": ".contact-buttons .cbtn", mascot: ".hero__visual .stage", "league-ticker": ".league-band", "odds-guide": "#oddsGrid", "faq-editor": "#faq > .container" };
+    const selector = selectors[state.prefix] || `[data-i18n^="${CSS.escape(state.prefix)}."]`;
     return [...document.querySelectorAll(selector)].filter((el) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
@@ -812,6 +880,7 @@ const EditHighlight = (() => {
       l = Math.min(l, x.left); t = Math.min(t, x.top); r = Math.max(r, x.right); b = Math.max(b, x.bottom);
     });
     const pad = 8;
+    if (state.prefix === "league-ticker") { l += pad * 2; r -= pad * 2; }
     // fixed positioning → follows sticky elements (nav) and scrolling
     Object.assign(box.style, { left: l - pad + "px", top: t - pad + "px", width: r - l + pad * 2 + "px", height: b - t + pad * 2 + "px" });
     box.classList.toggle("editing-highlight-contact", state.prefix === "contact-buttons");
@@ -897,23 +966,34 @@ const Site = {
 
     /* mascot */
     const m = c.mascot || {};
-    const mascot = document.querySelector(".mascot");
-    const mascotSource = document.querySelector(".hero__visual picture source");
-    if (mascot) {
-      if (safeSrc(m.png)) mascot.src = safeSrc(m.png);
-      if (m.alt) mascot.alt = m.alt;
-      mascot.classList.toggle("mascot--static", m.animate === false);
-    }
-    if (mascotSource) {
-      // only use the WebP source when one is set; otherwise fall back to the <img>
-      if (safeSrc(m.webp)) mascotSource.srcset = safeSrc(m.webp);
-      else mascotSource.removeAttribute("srcset");
+    const visual = document.querySelector(".hero__visual");
+    if (visual) {
+      const image = visual.querySelector(".mascot");
+      const source = visual.querySelector("picture source");
+      const primary = safeSrc(m.imageUrl ?? m.png);
+      const webp = safeSrc(m.webp);
+      visual.hidden = m.visible === false || (!primary && !webp);
+      image.alt = m.altText ?? m.alt ?? "";
+      // Apply the source first so the browser can prefer WebP.
+      if (webp) source.srcset = webp;
+      else source.removeAttribute("srcset");
+      if (primary) image.src = primary;
+      else image.removeAttribute("src");
+      const scale = Math.min(120, Math.max(80, Number(m.scale) || 100));
+      visual.style.setProperty("--mascot-scale", scale / 100);
+      visual.dataset.frame = m.frame === "none" ? "none" : "gold";
+      const legacyMotion = m.animate === false ? "none" : "sway";
+      visual.dataset.motion = ["sway", "bob", "none"].includes(m.animation) ? m.animation : legacyMotion;
+      visual.dataset.speed = ["slow", "fast"].includes(m.speed) ? m.speed : "normal";
+      visual.querySelectorAll("[data-mascot-card]").forEach((card) => {
+        card.hidden = m.floatingCards?.[card.dataset.mascotCard]?.visible === false;
+      });
     }
 
     /* sections */
     ContactModal.render(c.contact);
-    Ticker.render(c.leagues);
-    OddsGuide.render(c.oddsGuide);
+    Ticker.render(c);
+    OddsGuide.render(window.OddsGuideSettings.forSite(c));
     renderFAQ(c.faq, c.i18n || {});
     setLang(S.lang);
     EditHighlight.refresh();
@@ -927,10 +1007,13 @@ window.Site = Site;
 /* mobile menu */
 const navLinks = document.getElementById("navLinks");
 document.getElementById("burger").addEventListener("click", () => navLinks.classList.toggle("open"));
-navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => navLinks.classList.remove("open")));
+navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => {
+  navLinks.classList.remove("open");
+  navLinks.querySelectorAll("a").forEach((link) => link.classList.toggle("active", link === a));
+}));
 
 /* active nav link on scroll */
-const sections = ["home", "odds-guide", "faq"].map((id) => document.getElementById(id));
+const sections = ["home", "contact", "odds-guide", "faq"].map((id) => document.getElementById(id));
 const observer = new IntersectionObserver(
   (entries) => {
     entries.forEach((e) => {

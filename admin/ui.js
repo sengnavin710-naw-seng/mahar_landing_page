@@ -106,6 +106,20 @@ export function toggle({ label, checked, onChange, hint }) {
   );
 }
 
+export function segmented({ name, label, value, options, onChange }) {
+  const root = h("div", { class: "idn-seg", role: "radiogroup", "aria-label": label });
+  options.forEach(([val, text, ico]) => {
+    const id = `${name}-${val}`;
+    const input = h("input", { type: "radio", name, id, value: val, class: "idn-seg-input" });
+    input.checked = val === value;
+    input.addEventListener("change", () => {
+      if (input.checked) onChange(val);
+    });
+    root.append(input, h("label", { for: id, class: "idn-seg-btn" }, ico && icon(ico), h("span", {}, text)));
+  });
+  return root;
+}
+
 export function previewHighlightToggle({ label, checked, onChange }) {
   const id = nextId();
   const input = h("input", { type: "checkbox", id, class: "idn-switch-input" });
@@ -334,3 +348,71 @@ export function toast(msg, type = "info") {
 
 export const isSafeUrl = (u) => !u || /^(https?:|tg:|line:|mailto:|tel:|fb-messenger:|viber:|whatsapp:)/i.test(u.trim());
 export const slug = (s) => String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export function sortable(items, listEl, describe, changed) {
+  let dragged = null;
+  const announcements = h("span", { class: "contact-sr-only", role: "status" });
+
+  function move(item, end, focus = false) {
+    const start = items.indexOf(item);
+    if (start < 0 || end < 0 || end >= items.length || start === end) return;
+    items.splice(start, 1);
+    items.splice(end, 0, item);
+    changed(true);
+    if (focus) listEl.children[end]?.querySelector(".contact-grip")?.focus();
+    announcements.textContent = describe(item) + " moved to position " + (end + 1);
+  }
+
+  function handle(item) {
+    const button = h("button", {
+      type: "button", class: "contact-grip", draggable: true,
+      title: "Drag or use Up and Down arrow keys",
+      "aria-label": "Reorder " + describe(item),
+      ondragstart: (event) => {
+        dragged = item;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", describe(item));
+      },
+      ondragend: () => {
+        dragged = null;
+        listEl.querySelector(".is-drop-target")?.classList.remove("is-drop-target");
+      },
+      onkeydown: (event) => {
+        if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+        event.preventDefault();
+        move(item, items.indexOf(item) + (event.key === "ArrowUp" ? -1 : 1), true);
+      },
+    }, icon("grip"));
+    return button;
+  }
+
+  function rowEvents(item) {
+    return {
+      ondragover: (event) => {
+        if (!dragged || dragged === item) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        event.currentTarget.classList.add("is-drop-target");
+      },
+      ondragleave: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.classList.remove("is-drop-target");
+      },
+      ondrop: (event) => {
+        if (!dragged) return;
+        event.preventDefault();
+        const source = dragged;
+        dragged = null;
+        event.currentTarget.classList.remove("is-drop-target");
+        move(source, items.indexOf(item));
+      },
+    };
+  }
+
+  function remove(item, fallback) {
+    const index = items.indexOf(item);
+    items.splice(index, 1);
+    changed(true);
+    (listEl.children[Math.min(index, items.length - 1)]?.querySelector(".contact-grip") || fallback).focus();
+  }
+  return { handle, rowEvents, announcements, remove };
+}

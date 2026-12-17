@@ -5,11 +5,15 @@
    ctx = { content, change(), upload(file), role, isOwner,
            backend, rerender(), loadContent(obj) }
    ========================================================= */
-import { h, card, text, number, select, toggle, color, bilingual, bilingualFn, image, list, toast, slug } from "./ui.js";
+import { h, card, text, select, image, list, toast } from "./ui.js";
 import { identity } from "./identity.js";
 import { texts } from "./texts.js";
 
 import { contact } from "./contact.js";
+import { mascot } from "./mascot.js";
+import { leagues } from "./leagues.js";
+import { odds } from "./odds.js";
+import { faq } from "./faq.js";
 
 /* LOGO & IDENTITY → see identity.js */
 
@@ -19,369 +23,6 @@ import { contact } from "./contact.js";
 /* → see texts.js (Website Text Editor) */
 
 /* ---------------------------------------------------------
-   MASCOT
-   --------------------------------------------------------- */
-const mascot = {
-  id: "mascot",
-  icon: "smile",
-  group: "content",
-  title: "Mascot",
-  desc: "Hero character image and idle animation. Speech bubble / status card texts are under Text → Floating cards.",
-  preview: "#home",
-  render({ content: c, change, upload }) {
-    const m = c.mascot;
-    return h(
-      "div",
-      {},
-      card(
-        "Image",
-        "Transparent PNG, about 800×757 px (same ratio keeps the floating cards aligned).",
-        image({ label: "Mascot PNG", value: m.png, upload, onChange: (v) => ((m.png = v), change()) }),
-        image({
-          label: "Mascot WebP (optional, faster)",
-          value: m.webp,
-          upload,
-          allowClear: true,
-          hint: "If you change the PNG, upload a matching WebP or clear this field — browsers prefer the WebP.",
-          onChange: (v) => ((m.webp = v), change()),
-        }),
-        text({ label: "Alt text (accessibility)", value: m.alt, onChange: (v) => ((m.alt = v), change()) })
-      ),
-      card(
-        "Animation",
-        null,
-        toggle({ label: "Gentle idle animation (breathing / sway)", checked: m.animate !== false, onChange: (v) => ((m.animate = v), change()) })
-      )
-    );
-  },
-};
-
-/* ---------------------------------------------------------
-   LEAGUE LOGOS
-   --------------------------------------------------------- */
-const leagues = {
-  id: "leagues",
-  icon: "trophy",
-  group: "content",
-  badge: (c) => c.leagues.items.filter((x) => x.enabled !== false).length,
-  title: "League Logos",
-  desc: "Infinite scrolling logo band under the hero.",
-  preview: "#home",
-  render({ content: c, change, upload }) {
-    const L = c.leagues;
-    return h(
-      "div",
-      {},
-      card(
-        "Ticker",
-        null,
-        number({ label: "Auto-scroll speed (px / second)", value: L.speed, min: 0, max: 400, step: 5, onChange: (v) => ((L.speed = v), change()) })
-      ),
-      card(
-        "Logos",
-        "Transparent PNG/WebP, about 104 px tall. Drag order with ↑ ↓.",
-        list({
-          items: L.items,
-          onChange: change,
-          addLabel: "+ Add logo",
-          title: (it) => `${it.enabled === false ? "⚪" : "🟢"} ${it.alt || "(no name)"}`,
-          create: () => ({ src: "", alt: "New league", enabled: true }),
-          render: (it) =>
-            h(
-              "div",
-              {},
-              image({ label: "Logo", value: it.src, upload, onChange: (v) => ((it.src = v), change()) }),
-              h(
-                "div",
-                { class: "ad-grid-2" },
-                text({ label: "Name (alt text)", value: it.alt, onChange: (v) => ((it.alt = v), change()) }),
-                toggle({ label: "Show", checked: it.enabled !== false, onChange: (v) => ((it.enabled = v), change()) })
-              )
-            ),
-        })
-      )
-    );
-  },
-};
-
-/* ---------------------------------------------------------
-   MYANMAR ODDS GUIDE
-   --------------------------------------------------------- */
-const TICKET_FIELDS = {
-  handicap: [["home", "Home team"], ["away", "Away team"], ["line", "Handicap pill (e.g. 1 – 50)"]],
-  overunder: [["line", "Total line (e.g. 3)"], ["price", "Price (e.g. + 20)"]],
-  maung: [["multi", "Multiplier (e.g. ×6.5)"]],
-  parity: [],
-};
-const TICKET_LABELS = {
-  label: "Ticket header", pillTag: "Pill tag", caption: "Caption", lineLabel: "Line label",
-  over: "Over", overSub: "Over sub-text", under: "Under", underSub: "Under sub-text",
-  multiplier: "Multiplier label", scoreLabel: "Score label", score: "Score text", odd: "Odd", even: "Even",
-};
-
-const odds = {
-  id: "odds",
-  icon: "ticket",
-  group: "content",
-  badge: (c) => c.oddsGuide.cards.filter((x) => x.enabled !== false).length,
-  title: "Myanmar Odds Guide",
-  desc: "The 4 ticket cards and their “View Example” payout popups.",
-  preview: "#odds-guide",
-  render({ content: c, change }) {
-    const og = c.oddsGuide;
-    const ui = (l) => (og.ui[l] ||= {});
-    const uiField = (label, key) => bilingualFn({ label, get: (l) => ui(l)[key], set: (l, v) => ((ui(l)[key] = v), change()) });
-
-    const cardEditor = (cd) => {
-      cd.en ||= {}; cd.my ||= {};
-      for (const l of ["en", "my"]) {
-        cd[l].ticket ||= {};
-        cd[l].example ||= { setup: "", rows: [], note: "" };
-        cd[l].example.rows ||= [];
-      }
-      cd.ticket ||= {};
-      const T = (l) => cd[l];
-
-      /* example rows: EN & MY arrays edited together, factor shared */
-      const rowsBox = h("div", {});
-      const drawRows = () => {
-        rowsBox.innerHTML = "";
-        const en = cd.en.example.rows, my = cd.my.example.rows;
-        const n = Math.max(en.length, my.length);
-        for (let i = 0; i < n; i++) {
-          en[i] ||= { when: "", factor: 0 };
-          my[i] ||= { when: "", factor: en[i].factor };
-          rowsBox.append(
-            h(
-              "div",
-              { class: "ad-row-edit" },
-              text({ label: "If result is… (EN)", value: en[i].when, onChange: (v) => ((en[i].when = v), change()) }),
-              text({ label: "(MY)", value: my[i].when, onChange: (v) => ((my[i].when = v), change()) }),
-              number({
-                label: "× stake",
-                value: en[i].factor,
-                step: 0.05,
-                hint: "+1 win all · −0.5 lose half",
-                onChange: (v) => ((en[i].factor = v), (my[i].factor = v), change()),
-              }),
-              h("button", {
-                type: "button",
-                class: "ad-icon-btn ad-icon-btn--danger",
-                title: "Remove row",
-                onclick: () => {
-                  en.splice(i, 1);
-                  my.splice(i, 1);
-                  change();
-                  drawRows();
-                },
-              }, "✕")
-            )
-          );
-        }
-        rowsBox.append(
-          h("button", {
-            type: "button",
-            class: "ad-btn ad-btn--ghost ad-btn--sm",
-            onclick: () => {
-              en.push({ when: "", factor: 1 });
-              my.push({ when: "", factor: 1 });
-              change();
-              drawRows();
-            },
-          }, "+ Add result row")
-        );
-      };
-      drawRows();
-
-      const labelKeys = [...new Set([...Object.keys(cd.en.ticket), ...Object.keys(cd.my.ticket)])];
-
-      return h(
-        "div",
-        {},
-        h(
-          "div",
-          { class: "ad-grid-2" },
-          text({ label: "Number", value: cd.num, onChange: (v) => ((cd.num = v), change()) }),
-          toggle({ label: "Show card", checked: cd.enabled !== false, onChange: (v) => ((cd.enabled = v), change()) })
-        ),
-        bilingualFn({ label: "Title", get: (l) => T(l).title, set: (l, v) => ((T(l).title = v), change()) }),
-        bilingualFn({ label: "Description", multiline: true, get: (l) => T(l).desc, set: (l, v) => ((T(l).desc = v), change()) }),
-
-        h("div", { class: "ad-sub" }, "Mini ticket"),
-        h(
-          "div",
-          { class: "ad-grid-2" },
-          TICKET_FIELDS[cd.type].map(([k, label]) => text({ label, value: cd.ticket[k], onChange: (v) => ((cd.ticket[k] = v), change()) }))
-        ),
-        cd.type === "maung" &&
-          list({
-            items: (cd.ticket.picks ||= []),
-            onChange: change,
-            addLabel: "+ Add pick",
-            title: (p) => `✓ ${p[0] || "(team)"}  ${p[1] || ""}`,
-            create: () => ["Team", "+50"],
-            render: (p) =>
-              h(
-                "div",
-                { class: "ad-grid-2" },
-                text({ label: "Team", value: p[0], onChange: (v) => ((p[0] = v), change()) }),
-                text({ label: "Price", value: p[1], onChange: (v) => ((p[1] = v), change()) })
-              ),
-          }),
-        labelKeys.map((k) =>
-          bilingualFn({ label: TICKET_LABELS[k] || k, get: (l) => T(l).ticket[k], set: (l, v) => ((T(l).ticket[k] = v), change()) })
-        ),
-
-        h("div", { class: "ad-sub" }, "View Example popup"),
-        bilingualFn({
-          label: "Setup sentence",
-          multiline: true,
-          hint: "{stake} = the stake in the selected currency. <b>…</b> = gold text.",
-          get: (l) => T(l).example.setup,
-          set: (l, v) => ((T(l).example.setup = v), change()),
-        }),
-        rowsBox,
-        bilingualFn({ label: "Note", multiline: true, get: (l) => T(l).example.note, set: (l, v) => ((T(l).example.note = v), change()) })
-      );
-    };
-
-    return h(
-      "div",
-      {},
-      card(
-        "Cards",
-        "Reorder with ↑ ↓. Each card keeps its ticket style (Handicap / Over-Under / Maung / Even-Odd).",
-        list({
-          items: og.cards,
-          onChange: change,
-          min: 1,
-          title: (cd) => `${cd.enabled === false ? "⚪" : "🟢"} ${cd.num} · ${(cd.en && cd.en.title) || cd.id}  (${cd.type})`,
-          render: cardEditor,
-        })
-      ),
-      card(
-        "Currencies",
-        "Chips in the example popup. Format: {n} = amount, e.g. “{n} Ks”, “฿{n}”, “RM {n}”.",
-        list({
-          items: og.currencies,
-          onChange: change,
-          min: 1,
-          addLabel: "+ Add currency",
-          title: (cu) => `${cu.label} — stake ${Number(cu.stake).toLocaleString()}`,
-          create: () => ({ code: "NEW", label: "New", stake: 100, format: "{n}" }),
-          render: (cu) =>
-            h(
-              "div",
-              { class: "ad-grid-2" },
-              text({ label: "Code", value: cu.code, onChange: (v) => ((cu.code = v), change()) }),
-              text({ label: "Chip label", value: cu.label, onChange: (v) => ((cu.label = v), change()) }),
-              number({ label: "Example stake", value: cu.stake, onChange: (v) => ((cu.stake = v), change()) }),
-              text({ label: "Format", value: cu.format, onChange: (v) => ((cu.format = v), change()) })
-            ),
-        })
-      ),
-      card(
-        "Popup texts",
-        null,
-        uiField("“View Example” link", "viewExample"),
-        uiField("Title suffix", "exampleSuffix"),
-        uiField("Currency label", "currency"),
-        uiField("Table head: result", "resultHead"),
-        uiField("Table head: amount", "amountHead"),
-        uiField("Footer disclaimer", "footer"),
-        uiField("Close label", "close")
-      )
-    );
-  },
-};
-
-/* ---------------------------------------------------------
-   FAQ
-   --------------------------------------------------------- */
-const faq = {
-  id: "faq",
-  icon: "help",
-  group: "content",
-  badge: (c) => c.faq.items.filter((x) => x.enabled !== false).length,
-  title: "FAQ",
-  desc: "Questions & answers (accordion). Allowed formatting in answers: <br />, <b>.",
-  preview: "#faq",
-  render({ content: c, change, rerender }) {
-    const F = c.faq;
-    const defaultBox = h("div", {});
-    const drawDefault = () => {
-      defaultBox.innerHTML = "";
-      defaultBox.append(
-        select({
-          label: "Open by default",
-          value: F.defaultExpanded || "",
-          options: [["", "— none —"], ...F.items.map((it) => [it.id, (it.q && it.q.en) || it.id])],
-          onChange: (v) => ((F.defaultExpanded = v), change()),
-        })
-      );
-    };
-    drawDefault();
-    const changed = () => {
-      drawDefault();
-      change();
-    };
-    return h(
-      "div",
-      {},
-      card(
-        "Behaviour",
-        null,
-        h(
-          "div",
-          { class: "ad-grid-2" },
-          defaultBox,
-          toggle({ label: "Allow several open at once", checked: F.allowMultiple, onChange: (v) => ((F.allowMultiple = v), change()) })
-        )
-      ),
-      card(
-        "Questions",
-        null,
-        list({
-          items: F.items,
-          onChange: changed,
-          addLabel: "+ Add question",
-          title: (it) => `${it.enabled === false ? "⚪" : "🟢"} ${(it.q && it.q.en) || "(new question)"}`,
-          create: () => {
-            const base = "q" + (F.items.length + 1);
-            let id = base, n = 1;
-            while (F.items.some((x) => x.id === id)) id = `${base}-${n++}`;
-            return { id, enabled: true, q: { en: "", my: "" }, a: { en: "", my: "" } };
-          },
-          render: (it) =>
-            h(
-              "div",
-              {},
-              h(
-                "div",
-                { class: "ad-grid-2" },
-                text({
-                  label: "ID (letters, numbers, -)",
-                  value: it.id,
-                  validate: (v) => (/^[a-z0-9-]+$/.test(v) ? (F.items.filter((x) => x.id === v).length > 1 ? "ID already used" : "") : "Use a-z, 0-9 and -"),
-                  onChange: (v) => {
-                    const clean = slug(v);
-                    if (F.defaultExpanded === it.id) F.defaultExpanded = clean;
-                    it.id = clean;
-                    changed();
-                  },
-                }),
-                toggle({ label: "Show", checked: it.enabled !== false, onChange: (v) => ((it.enabled = v), changed()) })
-              ),
-              bilingual({ label: "Question", obj: (it.q ||= {}), onChange: changed }),
-              bilingual({ label: "Answer", obj: (it.a ||= {}), multiline: true, rows: 3, onChange: change })
-            ),
-        })
-      )
-    );
-  },
-};
-
-/* ---------------------------------------------------------
    THEME
    --------------------------------------------------------- */
 const theme = {
@@ -389,35 +30,82 @@ const theme = {
   icon: "palette",
   group: "appearance",
   title: "Theme",
-  desc: "Brand colours used across the site.",
+  desc: "Customize brand colors across your website or choose a preset palette.",
   preview: "#home",
   render({ content: c, change, rerender }) {
     const t = c.theme;
     const D = (window.DEFAULT_CONTENT && window.DEFAULT_CONTENT.theme) || {};
-    const fields = [
-      ["bg", "Background"],
-      ["brown", "Dark brown (cards, panels)"],
-      ["copper", "Copper (accents, numbers)"],
-      ["gold", "Primary gold (buttons, headings)"],
-      ["cream", "Text cream"],
+    const presets = [
+      { id: "classic-dark", name: "Classic Dark", colors: { bg: "#210806", brown: "#3D1005", gold: "#FFCC00", copper: "#BC5515", cream: "#FFF1D6" }, dots: ["#210806", "#FFCC00", "#BC5515"] },
+      { id: "deep-amber", name: "Deep Amber", colors: { bg: "#1C100B", brown: "#382014", gold: "#D9822B", copper: "#A94F20", cream: "#F6E6CF" }, dots: ["#1C100B", "#D9822B", "#F6E6CF"] },
+      { id: "pure-midnight", name: "Pure Midnight", colors: { bg: "#090B12", brown: "#171A24", gold: "#F4C430", copper: "#4267B2", cream: "#F1F3F8" }, dots: ["#090B12", "#F4C430", "#F1F3F8"] },
+      { id: "warm-copper", name: "Warm Copper", colors: { bg: "#1B0D09", brown: "#35170F", gold: "#E6A23C", copper: "#C45D35", cream: "#F7E5D8" }, dots: ["#C45D35", "#E6A23C", "#F7E5D8"] },
     ];
+    const fields = [
+      ["bg", "Background", "Page backdrop"],
+      ["brown", "Cards & Panels", "Section cards & panels"],
+      ["gold", "Primary Gold", "Buttons, headings & links"],
+      ["copper", "Copper Accents", "Numbers, tags & highlights"],
+      ["cream", "Text Cream", "Body text & readable content"],
+    ];
+    const validHex = (value) => /^#[0-9a-f]{6}$/i.test(value);
+    const normalized = (value, fallback) => validHex(value || "") ? value : fallback;
+    const samePreset = (preset) => fields.every(([key]) => normalized(t[key], D[key])?.toUpperCase() === preset.colors[key].toUpperCase());
+    const values = fields.map(([key]) => normalized(t[key], D[key] || "#000000"));
+    const presetButtons = presets.map((preset) => h("button", {
+      type: "button",
+      class: "theme-preset" + (samePreset(preset) ? " is-active" : ""),
+      "aria-pressed": String(samePreset(preset)),
+      onclick: () => {
+        Object.assign(t, preset.colors);
+        change();
+        rerender();
+      },
+    },
+    h("span", { class: "theme-preset-name" }, preset.name, samePreset(preset) && h("span", { class: "theme-preset-active" }, "Active")),
+    h("span", { class: "theme-preset-dots", "aria-hidden": "true" }, preset.dots.map((dot) => h("i", { style: { backgroundColor: dot } })))));
+
+    const colorFields = fields.map(([key, label, hint], index) => {
+      const picker = h("input", { type: "color", class: "theme-color-picker", value: values[index], "aria-label": `${label} color picker` });
+      const hex = h("input", { type: "text", class: "ad-input theme-hex", value: values[index], maxlength: "7", spellcheck: "false", "aria-label": `${label} hex color`, inputmode: "text" });
+      const swatch = h("label", { class: "theme-swatch", title: `Choose ${label} color`, style: { backgroundColor: values[index] } }, picker);
+      picker.addEventListener("input", () => {
+        hex.value = picker.value.toUpperCase();
+        swatch.style.backgroundColor = picker.value;
+        t[key] = picker.value.toUpperCase();
+        change();
+      });
+      hex.addEventListener("input", () => {
+        const valid = validHex(hex.value);
+        hex.classList.toggle("is-invalid", !valid);
+        hex.setAttribute("aria-invalid", String(!valid));
+        if (!valid) return;
+        hex.value = hex.value.toUpperCase();
+        picker.value = hex.value;
+        swatch.style.backgroundColor = hex.value;
+        t[key] = hex.value;
+        change();
+      });
+      return h("div", { class: "theme-color-field" },
+        h("span", { class: "theme-color-label" }, label),
+        h("span", { class: "theme-color-control" }, swatch, hex),
+        h("small", { class: "ad-hint" }, hint));
+    });
     return h(
-      "div",
-      {},
-      card(
-        "Colours",
-        null,
-        h("div", { class: "ad-grid-2" }, fields.map(([k, label]) => color({ label, value: t[k], onChange: (v) => ((t[k] = v), change()) }))),
-        h("button", {
+      "div", { class: "theme-editor" },
+      card("Quick Presets", h("p", { class: "theme-card-sub" }, "Apply a curated color scheme with one click"),
+        h("div", { class: "theme-presets" }, presetButtons)),
+      card("Brand Colours", h("p", { class: "theme-card-sub" }, "Choose a color swatch or enter a hex code. Changes appear in the live preview."),
+        h("div", { class: "theme-colors" }, colorFields)),
+      h("button", {
           type: "button",
-          class: "ad-btn ad-btn--ghost ad-btn--sm",
+          class: "ad-btn theme-reset",
           onclick: () => {
-            Object.assign(t, D);
+            for (const [key] of fields) t[key] = D[key];
             change();
             rerender();
           },
-        }, "↺ Reset to default colours")
-      )
+        }, "↺  Reset to Default Colours")
     );
   },
 };

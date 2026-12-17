@@ -132,6 +132,38 @@ select.ad-input { cursor: pointer; }
 .ad-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .ad-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+/* Theme palette editor */
+.theme-editor { max-width: 1120px; }
+.theme-editor > .ad-card { padding: 22px; gap: 14px; }
+.theme-editor .ad-card-title { color: var(--cream); font-size: 17px; }
+.theme-card-sub { color: var(--muted); margin-top: -8px; }
+.theme-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.theme-preset {
+  min-width: 0; min-height: 82px; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  padding: 12px 14px; color: var(--cream); text-align: left; cursor: pointer;
+  border: 1px solid var(--line-2); border-radius: 12px; background: rgba(0, 0, 0, .12);
+  transition: border-color .18s, background .18s, transform .18s, box-shadow .18s;
+}
+.theme-preset:hover { border-color: var(--gold); background: rgba(255, 204, 0, .06); transform: translateY(-1px); }
+.theme-preset:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.theme-preset.is-active { border: 2px solid var(--gold); padding: 11px 13px; box-shadow: 0 0 0 2px rgba(255, 204, 0, .08); }
+.theme-preset-name { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.theme-preset-active { margin-left: auto; color: var(--gold); font-size: 11px; }
+.theme-preset-dots { display: flex; justify-content: center; gap: 7px; }
+.theme-preset-dots i { width: 17px; height: 17px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; }
+.theme-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 30px; }
+.theme-color-field { display: grid; gap: 8px; min-width: 0; }
+.theme-color-label { font-size: 14px; font-weight: 600; }
+.theme-color-control { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: center; }
+.theme-swatch { position: relative; width: 48px; height: 48px; display: block; cursor: pointer; border: 2px solid rgba(255,255,255,.16); border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.theme-color-picker { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); padding: 0; border: 0; cursor: pointer; opacity: 0; }
+.theme-swatch:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.theme-hex { font-family: ui-monospace, Consolas, monospace; font-size: 14px; text-transform: uppercase; }
+.theme-color-field .ad-hint { font-size: 12px; }
+.theme-reset { width: 100%; min-height: 48px; color: var(--gold); border-color: var(--gold); }
+@media (max-width: 960px) { .theme-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .theme-colors, .theme-presets { grid-template-columns: 1fr; } }
+
 .ad-bi { display: flex; flex-direction: column; gap: 6px; }
 .ad-bi-label { font-size: 12.5px; font-weight: 700; color: var(--cream); font-family: ui-monospace, Consolas, var(--font); }
 .ad-bi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -823,3 +855,210 @@ select.ad-input { cursor: pointer; }
   .contact-channel-link { grid-column: 2 / -1; grid-row: 2; }
   .contact-channel-details { grid-column: 2 / -1; }
 }
+
+/* Mascot manager */
+.mascot-editor { container-type: inline-size; }
+.mascot-editor > .ad-card {
+  margin: 0; padding: 16px; border-color: #423328;
+  background: linear-gradient(120deg, #211910, #181311);
+}
+.mascot-editor .ad-card-title { color: var(--cream); font-size: 16px; }
+.mascot-editor .ad-card-head { flex-wrap: wrap; }
+.mascot-show { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; }
+.mascot-show input:disabled + .idn-switch { opacity: .45; cursor: default; }
+.mascot-upload-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: center; }
+.mascot-checkerboard {
+  display: grid; place-items: center; height: clamp(150px, 29cqw, 310px); overflow: hidden;
+  border: 1px solid #423328; border-radius: 9px; color: var(--muted);
+  background: repeating-conic-gradient(#221912 0 25%, #30271f 0 50%) 0 0 / 18px 18px;
+}
+.mascot-checkerboard img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.mascot-upload-info { display: grid; justify-items: start; gap: 7px; min-width: 0; }
+.mascot-upload-info strong { font-size: 15px; overflow-wrap: anywhere; }
+.mascot-upload-info .idn-btn-group { margin-top: 4px; }
+.mascot-optimized {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
+  background: #22c55e22; color: var(--green); font-size: 12px;
+}
+.mascot-optimized .ad-ico { width: 13px; height: 13px; }
+.mascot-upload-status { color: var(--idn-amber); font-size: 12px; }
+.mascot-controls, .mascot-motion-grid { display: grid; gap: 12px; }
+.mascot-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mascot-motion-grid { grid-template-columns: 1.2fr 1fr; }
+.mascot-slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.mascot-slider .idn-btn { padding: 5px; }
+.mascot-slider .idn-range { margin: 0; }
+.mascot-editor .idn-seg { min-width: 0; }
+.mascot-editor .idn-seg-btn { white-space: normal; text-align: center; line-height: 1.25; min-height: 32px; height: auto; padding: 4px 6px; }
+.mascot-editor > .ad-card > .idn-seg { align-self: start; }
+.mascot-floating-list { display: grid; gap: 9px; }
+.mascot-floating-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: end; gap: 10px; }
+.mascot-floating-fields { display: flex; flex-wrap: wrap; gap: 8px; }
+.mascot-floating-fields > .ad-field { flex: 1 0 min(100%, 130px); }
+@container (max-width: 620px) {
+  .mascot-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mascot-controls > :last-child { grid-column: 1 / -1; }
+  .mascot-motion-grid { grid-template-columns: 1fr; }
+}
+@container (max-width: 450px) {
+  .mascot-upload-grid, .mascot-controls, .mascot-floating-row { grid-template-columns: 1fr; }
+  .mascot-floating-row { gap: 2px; }
+}
+
+/* League ticker manager */
+.league-editor { container-type: inline-size; }
+.league-editor > .ad-card {
+  margin: 0; padding: 16px; border-color: #423328;
+  background: linear-gradient(120deg, #211910, #181311);
+}
+.league-editor .ad-card-title { color: var(--cream); font-size: 16px; }
+.league-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.league-editor .ad-card-head { flex-wrap: wrap; }
+.league-settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.league-speed-readout {
+  align-self: center; margin: 2px auto 1px; padding: 3px 8px;
+  border: 1px solid #423328; border-radius: 6px; background: #120e0b;
+  color: var(--cream); font-variant-numeric: tabular-nums; font-weight: 700;
+}
+.league-speed-slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.league-speed-slider .idn-range { margin: 0; }
+.league-speed-step { padding: 4px; }
+.league-speed-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.league-speed-preset { padding: 4px 7px; font-size: 11px; color: var(--muted); }
+.league-speed-preset[aria-pressed="true"], .league-visibility[aria-pressed="true"] {
+  color: var(--idn-amber); border-color: #e5a93b99; background: #e5a93b15;
+}
+.league-interactions .ad-switch { padding: 3px 0; font-size: 12px; }
+.league-logos-list { display: grid; gap: 7px; }
+.league-logo-row {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 9px;
+  padding: 8px; background: #ffffff05; border: 1px solid #423328; border-radius: 8px;
+}
+.league-logo-row.is-drop-target { border-color: var(--idn-amber); box-shadow: inset 0 2px var(--idn-amber); }
+.league-logo-row.is-hidden :is(.league-thumbnail, .league-logo-info) { opacity: .55; }
+.league-logo-row .contact-grip .ad-ico, .league-remove .ad-ico { width: 15px; height: 15px; }
+.league-thumbnail {
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 4px;
+  border-radius: 8px; border: 1px solid #ded6ce; background: #fff; color: #6a5b50;
+  cursor: pointer;
+}
+.league-thumbnail:hover { border-color: var(--idn-amber); }
+.league-thumbnail:disabled { opacity: .55; cursor: wait; }
+.league-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+.league-thumbnail .ad-ico { width: 18px; height: 18px; }
+.league-logo-info { display: grid; min-width: 0; gap: 3px; }
+.league-logo-info .ad-input { padding: 5px 8px; background: #120e0b; border-color: #4b392c; }
+.league-logo-info .idn-help { overflow-wrap: anywhere; }
+.league-logo-actions { display: flex; align-items: center; gap: 6px; }
+.league-visibility { padding: 5px 8px; border-radius: 999px; color: var(--muted); }
+.league-remove { color: #e58a7b; }
+.league-dropzone {
+  display: grid; justify-items: center; gap: 4px; padding: 14px 10px;
+  border: 1.5px dashed #e5a93b75; border-radius: 8px; background: #e5a93b10;
+  color: var(--muted); cursor: pointer; text-align: center;
+  transition: background .15s, border-color .15s;
+}
+.league-dropzone:hover, .league-dropzone.is-over { background: #e5a93b25; border-color: var(--idn-amber); }
+.league-dropzone[aria-disabled="true"] { opacity: .65; cursor: wait; }
+.league-dropzone strong { display: inline-flex; align-items: center; gap: 5px; color: var(--idn-amber); }
+.league-dropzone .ad-ico { width: 15px; height: 15px; }
+.league-dropzone span, .league-upload-status { font-size: 12px; }
+.league-upload-status { color: var(--idn-amber); overflow-wrap: anywhere; }
+@container (max-width: 660px) {
+  .league-settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 430px) {
+  .league-settings-grid { grid-template-columns: 1fr; }
+  .league-logo-row { grid-template-columns: auto auto minmax(0, 1fr); }
+  .league-logo-actions { grid-column: 3; }
+}
+
+/* Myanmar Odds Guide manager */
+.odds-admin { container-type: inline-size; }
+.odds-admin-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.odds-admin-side { display: grid; gap: 14px; min-width: 0; }
+.odds-admin :is(.odds-admin-grid, .odds-admin-side) > .ad-card {
+  margin: 0; padding: 16px; min-width: 0; border-color: #423328;
+  background: linear-gradient(120deg, #211910, #181311);
+}
+.odds-admin .ad-card-title { color: var(--cream); font-size: 16px; }
+.odds-admin-rows { display: grid; gap: 8px; min-width: 0; }
+.odds-admin-card-row {
+  display: grid; grid-template-columns: auto auto 48px minmax(0, 1fr); align-items: start; gap: 8px;
+  padding: 9px; border: 1px solid #47392b; border-radius: 9px; background: #ffffff06;
+}
+.odds-admin :is(.odds-admin-card-row, .odds-chip-row).is-drop-target { box-shadow: inset 0 2px var(--idn-amber); }
+.odds-admin-card-row.is-hidden :is(.odds-admin-type-icon, .odds-admin-number, .odds-admin-description) { opacity: .55; }
+.odds-admin-number { line-height: 30px; color: var(--cream); font-weight: 700; font-variant-numeric: tabular-nums; }
+.odds-admin-type-icon {
+  display: grid; place-items: center; min-height: 52px; border: 1px solid #4b3625; border-radius: 7px;
+  color: var(--idn-amber); background: radial-gradient(at 0 0, #e5a93b24, #160f0d 75%);
+}
+.odds-admin-type-icon .ad-ico { width: 23px; height: 23px; }
+.odds-admin-type, .odds-chip-preview {
+  width: fit-content; border: 1px solid #e5a93b57; border-radius: 999px; padding: 2px 7px;
+  background: #e5a93b17; color: #f4bf71; font-size: 11px; font-weight: 600; overflow-wrap: anywhere;
+}
+.odds-admin-card-content { min-width: 0; display: grid; gap: 5px; }
+.odds-admin-card-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.odds-admin .ad-input { background: #120e0b; border-color: #4b392c; }
+.odds-admin-title-input { flex: 1 1 120px; width: 100%; min-width: 0; font-weight: 700; padding: 5px 7px; }
+.odds-admin-description {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; font-size: 12px; color: var(--muted);
+}
+.odds-admin-description:empty { display: none; }
+.odds-admin-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.odds-admin-actions .idn-btn { padding: 3px 6px; color: var(--idn-amber); }
+.odds-admin-actions .odds-admin-visibility[aria-pressed="false"] { color: var(--muted); }
+.odds-admin-actions .odds-admin-delete { margin-left: auto; }
+.odds-admin-delete .ad-ico, .odds-admin .contact-grip .ad-ico { width: 15px; height: 15px; }
+.odds-admin-add { align-self: start; white-space: normal; }
+.odds-admin-card-editor {
+  display: grid; gap: 12px; width: min(100%, 840px);
+}
+.odds-editor-screen { margin: 0; border-color: #423328; background: #181311; }
+.odds-editor-header { display: grid; justify-items: start; gap: 6px; }
+.odds-editor-header .ad-card-title { font-size: 20px; }
+.odds-editor-header .ad-card-title:focus { outline: none; }
+.odds-editor-section { border: 1px solid #4b392c; border-radius: 8px; padding: 8px 12px; }
+.odds-editor-section summary { cursor: pointer; color: var(--idn-amber); font-weight: 700; }
+.odds-editor-section[open] > :not(summary) { margin-top: 10px; }
+.odds-admin-card-editor > div:last-child { display: grid; gap: 10px; min-width: 0; }
+.odds-admin-card-editor .ad-row-edit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.odds-chip-row, .odds-chip-labels {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(45px, auto) auto;
+  align-items: center; gap: 5px;
+}
+.odds-chip-labels { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) minmax(45px, auto) 30px; margin-bottom: -9px; font-size: 11px; color: var(--muted); }
+.odds-chip-row .ad-input { padding: 5px 7px; min-width: 0; }
+.odds-chip-row .ad-input[aria-invalid="true"] { border-color: var(--red); }
+.odds-chip-preview { max-width: 100px; text-align: center; }
+.odds-admin-translations { display: grid; gap: 8px; min-width: 0; padding: 7px 0 0; border: 0; }
+.odds-admin-translations legend { font-weight: 700; color: var(--cream); }
+.odds-admin-translations .ad-bi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.odds-admin-translations .ad-bi-label { font-family: var(--font); }
+.odds-admin-translations .ad-bi-grid .ad-input { padding: 6px 8px; }
+@container (max-width: 760px) {
+  .odds-admin-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 430px) {
+  .odds-admin-card-row { grid-template-columns: auto auto 34px minmax(0, 1fr); gap: 5px; padding: 7px; }
+  .odds-admin-type-icon .ad-ico { width: 18px; }
+  .odds-chip-preview { grid-column: 2 / 4; grid-row: 2; }
+  .odds-chip-labels, .odds-chip-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .odds-chip-labels > :first-child { width: 24px; }
+}
+
+/* FAQ editor */
+.faq-admin .faq-admin-setting, .faq-card { background: #1d1613; border: 1px solid #423328; border-radius: 10px; padding: 13px 15px; }
+.faq-admin .faq-admin-setting, .faq-admin .faq-admin-questions { position: relative; margin: 0; }
+.faq-admin-setting label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.faq-admin .faq-admin-questions { padding: 0; border: 0; background: none; gap: 10px; }
+.faq-admin-questions .idn-seg, .faq-admin-add { align-self: flex-start; }
+.faq-admin-list, .faq-card { display: grid; gap: 10px; }
+.faq-card-header { display: flex; align-items: center; gap: 8px; }
+.faq-card-header .ad-icon-btn { margin-left: auto; }
+.faq-card-header .ad-ico { width: 15px; height: 15px; }
+.faq-card.is-drop-target { border-color: var(--idn-amber); box-shadow: inset 0 2px var(--idn-amber); }
+.faq-card .ad-input { background: #120e0b; border-color: #4b392c; }

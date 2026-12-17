@@ -6,6 +6,8 @@ rules_version = '2';
 //   logos/*    : site logo      (Admin → Site Logo & Identity)
 //   favicons/* : browser-tab icon
 //   icons/contact_* : contact button icons
+//   mascots/* : mascot PNG and WebP versions
+//   league_logos/{site}/{file} : league ticker logos
 //   All public-read (they are shown on the site); only admins may
 //   upload, images only, < 5 MB. Files are never overwritten.
 // =========================================================
@@ -27,6 +29,24 @@ service firebase.storage {
     match /icons/{file} {
       allow read: if file.matches('contact_(telegram|facebook|line)-.+');
       allow create: if file.matches('contact_(telegram|facebook|line)-.+') && isAdminUpload();
+    }
+
+    match /mascots/{file} {
+      allow read: if file.matches('[a-zA-Z0-9_-]+_mascot-[0-9]+[.](png|webp)');
+      allow create: if file.matches('[a-zA-Z0-9_-]+_mascot-[0-9]+[.](png|webp)')
+        && isAdminUpload() && request.resource.contentType in ['image/png', 'image/webp'];
+    }
+
+    match /league_logos/{site}/{file} {
+      function validLogoPath() {
+        return site.matches('[a-zA-Z0-9_-]+')
+          && file.matches('[0-9]+_[a-zA-Z0-9_-]+[.](png|webp|svg)');
+      }
+      allow read: if validLogoPath();
+      allow create: if validLogoPath() && isAdminUpload()
+        && ((file.matches('.*[.]png') && request.resource.contentType == 'image/png')
+          || (file.matches('.*[.]webp') && request.resource.contentType == 'image/webp')
+          || (file.matches('.*[.]svg') && request.resource.contentType == 'image/svg+xml'));
     }
 
     match /{allPaths=**} {

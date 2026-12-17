@@ -130,7 +130,7 @@ async function firebaseBackend() {
       const ext = (file.name.match(/\.[a-z0-9]+$/i) || [""])[0].toLowerCase();
       const base = opts.name || file.name.toLowerCase().replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9]+/g, "-");
       // timestamp keeps every version unique, so browsers/CDN never show a stale cached logo
-      const path = `${opts.folder || "uploads"}/${base}-${Date.now()}${ext}`;
+      const path = `${opts.folder || "uploads"}/${opts.fileName || `${base}-${Date.now()}${ext}`}`;
       const r = ST.ref(storage, path);
       const task = ST.uploadBytesResumable(r, file, { contentType: file.type, cacheControl: "public,max-age=31536000" });
       await new Promise((resolve, reject) =>
@@ -327,6 +327,10 @@ function updateStatus() {
   else [txt, cls] = ["Published — live site is up to date", "ok"];
   s.textContent = txt;
   s.className = `ad-status ad-status--${cls}`;
+  document.querySelectorAll("#leagueStatus, #oddsStatus, #faqStatus").forEach((badge) => {
+    badge.textContent = txt;
+    badge.className = s.className;
+  });
   $("adSave").disabled = !App.dirty;
   $("adSave").textContent = App.isOwner ? "Save draft" : "Submit for review";
   $("adPublish").hidden = !App.isOwner;
@@ -350,7 +354,7 @@ function updateBrowserTab() {
   }
   $("adTabTitle").textContent = b.siteTitle || "Untitled";
   $("adBrowser").title = b.siteTitle || "";
-  $("adBrowser").classList.toggle("is-focus", App.section === "logo");
+  $("adBrowser").classList.toggle("is-focus", App.section === "logo" || App.section === "theme");
   $("adBrowser").dataset.device = $("adPreviewStage").dataset.device;
 }
 function change() {
@@ -382,17 +386,14 @@ function renderNav() {
   subCards = [...$("adSecBody").querySelectorAll(".ad-card")].filter((c) => c.querySelector(".ad-card-title"));
   Sidebar.render({
     active: App.section,
-    subs: subCards.map((c) => c.querySelector(".ad-card-title").textContent),
+    // Text keeps its section shortcuts; the other pages use a flat sidebar.
+    subs: App.section === "text" ? subCards.map((c) => c.querySelector(".ad-card-title").textContent) : [],
     groups: GROUPS.map(([key, label]) => ({
       label,
       items: visible
         .filter((s) => (s.group || "content") === key)
         .map((s) => {
-          let badge = null;
-          try {
-            badge = s.badge ? s.badge(App.content) : null;
-          } catch {}
-          return { id: s.id, title: s.short || s.title, icon: s.icon, badge };
+          return { id: s.id, title: s.short || s.title, icon: s.icon };
         }),
     })),
   });

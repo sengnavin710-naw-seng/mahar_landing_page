@@ -27,10 +27,15 @@
       </nav>
 
       <div class="nav__actions">
-        <button class="lang-toggle" id="langToggle" aria-label="Switch language">
-          <span data-lang="en" class="active">EN</span>
-          <span data-lang="my">MY</span>
-        </button>
+        <div class="lang-menu" id="langMenu">
+          <button class="lang-toggle" id="langToggle" type="button" aria-label="Choose language" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"></path></svg>
+          </button>
+          <div class="lang-options" id="langOptions" role="menu" aria-label="Choose language" hidden>
+            <button type="button" role="menuitemradio" data-lang="en" aria-checked="true"><img src="assets/flag-en.png" alt="" />English</button>
+            <button type="button" role="menuitemradio" data-lang="my" aria-checked="false"><img src="assets/flag-my.png" alt="" />မြန်မာ</button>
+          </div>
+        </div>
         <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -41,13 +46,13 @@
     <section class="hero" id="home">
       <div class="container hero__inner">
         <!-- LEFT: text + contact buttons -->
-        <div class="hero__content" id="contact">
-          <h1 class="hero__title" data-i18n="hero.title">Get in touch<br />with <span class="hl">Mahar<br />Maung</span></h1>
+        <div class="hero__content">
+          <h1 class="hero__title" data-i18n="hero.title"><span class="hero__title-en">Get in touch with <span class="hl">Mahar Maung</span></span><span class="hero__title-my"><span class="hl">မဟာမောင်</span>နှင့် ဆက်သွယ်ပါ</span></h1>
           <p class="hero__desc" data-i18n="hero.desc">
             Have questions about Myanmar odds, parlays, single bets, or opening an account? Our Mahar Maung team is available 24/7 and responds quickly. Choose your preferred app below and chat with us directly.
           </p>
 
-          <div class="contact-buttons">
+          <div class="contact-buttons" id="contact">
             <a class="cbtn cbtn--telegram" data-contact="telegram" target="_blank" rel="noopener">
               <img src="assets/telegram.png" alt="Telegram" class="cbtn__icon" />
               <span>
@@ -86,7 +91,7 @@
             </picture>
 
             <!-- speech bubble: near her mouth / headset mic -->
-            <div class="float-card float-card--msg">
+            <div class="float-card float-card--msg" data-mascot-card="greeting">
               <img src="assets/telegram.png" alt="" class="avatar" />
               <div>
                 <strong data-i18n="card.msg1">Hi! How can we help?</strong>
@@ -95,7 +100,7 @@
             </div>
 
             <!-- status card: resting on her open palm -->
-            <div class="float-card float-card--top">
+            <div class="float-card float-card--top" data-mascot-card="replyTime">
               <div class="float-card__head">
                 <span data-i18n="card.status">Support status</span>
                 <em class="pill"><i class="dot"></i><b data-i18n="card.online">Online</b></em>
@@ -103,7 +108,7 @@
               <div class="float-card__big" data-i18n="card.reply">~ 5 min reply</div>
             </div>
 
-            <div class="float-card float-card--small">
+            <div class="float-card float-card--small" data-mascot-card="community">
               <img src="assets/line.png" alt="" class="avatar avatar--sm" />
               <strong data-i18n="card.members">10,000+ members</strong>
             </div>
@@ -237,6 +242,8 @@
   <script src="content.default.js"></script>
   <script src="content-loader.js"></script>
   <script src="contact-settings.js"></script>
+  <script src="league-ticker-settings.js"></script>
+  <script src="odds-guide-settings.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

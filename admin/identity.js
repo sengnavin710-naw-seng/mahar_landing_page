@@ -12,7 +12,7 @@
                showTitle, logoAlt, siteTitle, favicon, faviconMeta }
    Every change() pushes the draft to the live preview iframe.
    ========================================================= */
-import { h, toast } from "./ui.js";
+import { h, toast, segmented } from "./ui.js";
 import { icon } from "./icons.js";
 
 const SITE_ID = window.SITE_ID || "site";
@@ -51,22 +51,6 @@ function imageSize(src) {
 /* ---------------------------------------------------------
    small building blocks
    --------------------------------------------------------- */
-/* pill segmented control (radio group) */
-function segmented({ name, value, options, onChange }) {
-  const root = h("div", { class: "idn-seg", role: "radiogroup" });
-  options.forEach(([val, label, ico]) => {
-    const id = `${name}-${val}`;
-    const input = h("input", { type: "radio", name, id, value: val, class: "idn-seg-input" });
-    input.checked = val === value;
-    input.addEventListener("change", () => {
-      if (!input.checked) return;
-      onChange(val);
-    });
-    root.append(input, h("label", { for: id, class: "idn-seg-btn" }, ico && icon(ico), h("span", {}, label)));
-  });
-  return root;
-}
-
 function actionBtn(label, ico, onclick, cls = "") {
   return h("button", { type: "button", class: `idn-btn ${cls}`, onclick }, icon(ico), h("span", {}, label));
 }
