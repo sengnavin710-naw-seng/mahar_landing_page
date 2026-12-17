@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// =========================================================
+// Mahar Maung — Storage rules
+//   uploads/*  : general images (league logos, mascot, icons…)
+//   logos/*    : site logo      (Admin → Site Logo & Identity)
+//   favicons/* : browser-tab icon
+//   All public-read (they are shown on the site); only admins may
+//   upload, images only, < 5 MB. Files are never overwritten.
+// =========================================================
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdminUpload() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /{folder}/{file} {
+      allow read: if folder in ['uploads', 'logos', 'favicons'];
+      allow create: if folder in ['uploads', 'logos', 'favicons'] && isAdminUpload();
+      allow update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mahar Maung — Contact</title>
+  <meta name="description" content="Contact Mahar Maung via Telegram, Facebook or LINE. Myanmar odds guide and 24/7 support." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ================= NAVBAR ================= -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="#home" class="logo" aria-label="Mahar Maung home">
+        <img src="assets/logo.jpg" alt="Mahar Maung" class="logo__img" />
+        <span class="logo__title" hidden></span>
+      </a>
+
+      <nav class="nav__links" id="navLinks">
+        <a href="#home" data-i18n="nav.home">Home</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+        <a href="#odds-guide" data-i18n="nav.guide">Myanmar Odds Guide</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+
+      <div class="nav__actions">
+        <button class="lang-toggle" id="langToggle" aria-label="Switch language">
+          <span data-lang="en" class="active">EN</span>
+          <span data-lang="my">MY</span>
+        </button>
+        <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO + CONTACT ================= -->
+    <section class="hero" id="home">
+      <div class="container hero__inner">
+        <!-- LEFT: text + contact buttons -->
+        <div class="hero__content" id="contact">
+          <h1 class="hero__title" data-i18n="hero.title">Get in touch<br />with <span class="hl">Mahar<br />Maung</span></h1>
+          <p class="hero__desc" data-i18n="hero.desc">
+            Have questions about Myanmar odds, parlays, single bets, or opening an account? Our Mahar Maung team is available 24/7 and responds quickly. Choose your preferred app below and chat with us directly.
+          </p>
+
+          <div class="contact-buttons">
+            <a class="cbtn cbtn--telegram" data-contact="telegram" target="_blank" rel="noopener">
+              <img src="assets/telegram.png" alt="Telegram" class="cbtn__icon" />
+              <span>
+                <small data-i18n="btn.chatOn">Chat on</small>
+                <strong>Telegram</strong>
+              </span>
+              <i class="arrow">→</i>
+            </a>
+            <a class="cbtn cbtn--messenger" data-contact="facebook" target="_blank" rel="noopener noreferrer">
+              <img src="assets/facebook.png" alt="Facebook" class="cbtn__icon" />
+              <span>
+                <small data-i18n="btn.chatOn">Chat on</small>
+                <strong>Facebook</strong>
+              </span>
+              <i class="arrow">→</i>
+            </a>
+            <a class="cbtn cbtn--line" data-contact="line" target="_blank" rel="noopener">
+              <img src="assets/line.png" alt="LINE" class="cbtn__icon" />
+              <span>
+                <small data-i18n="btn.addOn">Add us on</small>
+                <strong>LINE</strong>
+              </span>
+              <i class="arrow">→</i>
+            </a>
+          </div>
+          <p class="hero__note" data-i18n="hero.note">24/7 Support. Fast. Friendly.</p>
+        </div>
+
+        <!-- RIGHT: mascot -->
+        <div class="hero__visual">
+          <div class="stage">
+            <div class="arch"></div>
+            <picture>
+              <source srcset="assets/mascot.webp" type="image/webp" />
+              <img src="assets/mascot.png" alt="Mahar Maung support mascot" class="mascot" />
+            </picture>
+
+            <!-- speech bubble: near her mouth / headset mic -->
+            <div class="float-card float-card--msg">
+              <img src="assets/telegram.png" alt="" class="avatar" />
+              <div>
+                <strong data-i18n="card.msg1">Hi! How can we help?</strong>
+                <small data-i18n="card.justNow">just now</small>
+              </div>
+            </div>
+
+            <!-- status card: resting on her open palm -->
+            <div class="float-card float-card--top">
+              <div class="float-card__head">
+                <span data-i18n="card.status">Support status</span>
+                <em class="pill"><i class="dot"></i><b data-i18n="card.online">Online</b></em>
+              </div>
+              <div class="float-card__big" data-i18n="card.reply">~ 5 min reply</div>
+            </div>
+
+            <div class="float-card float-card--small">
+              <img src="assets/line.png" alt="" class="avatar avatar--sm" />
+              <strong data-i18n="card.members">10,000+ members</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- league logos band (infinite ticker) -->
+      <div class="league-band">
+        <div class="ticker" aria-label="Leagues">
+          <div class="ticker__track">
+            <div class="ticker__group">
+              <img class="league" src="assets/leagues/web/premier_league.png" alt="Premier League" />
+              <img class="league" src="assets/leagues/web/laliga.png" alt="LaLiga" />
+              <img class="league" src="assets/leagues/web/seriea.png" alt="Serie A" />
+              <img class="league" src="assets/leagues/web/ligue-1.png" alt="Ligue 1" />
+              <img class="league" src="assets/leagues/web/bundesliga.png" alt="Bundesliga" />
+            </div>
+          </div>
+        </div>
+      </div>    </section>
+
+    <!-- ================= ODDS GUIDE ================= -->
+    <section class="section og-section" id="odds-guide">
+      <div class="container">
+        <h2 class="section__title" data-i18n="guide.title">Myanmar Odds Guide</h2>
+        <p class="section__sub" data-i18n="guide.sub">A quick introduction to how Myanmar-style odds work.</p>
+        <!-- 4 "live match odds ticket" cards — rendered by script.js from ODDS_GUIDE_DATA -->
+        <div class="og-grid" id="oddsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section section--alt" id="faq">
+      <div class="container container--narrow">
+        <h2 class="section__title" data-i18n="faq.title">FAQ</h2>
+
+        <!-- Accordion (vanilla port of shadcn / React Aria Accordion)
+             data-default-expanded = id of the item open on load
+             data-allow-multiple   = add this attribute to allow several open at once -->
+        <div class="acc" id="faqAccordion" data-default-expanded="contact">
+          <div class="acc-item" data-acc-id="contact">
+            <h3 class="acc-heading">
+              <button type="button" class="acc-trigger">
+                <span data-i18n="faq.q1">How do I contact Mahar Maung?</span>
+                <svg class="acc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" role="region">
+              <div class="acc-panel-inner">
+                <p data-i18n="faq.a1">Tap Telegram, Facebook or LINE at the top of the page and send us a message.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item" data-acc-id="hours">
+            <h3 class="acc-heading">
+              <button type="button" class="acc-trigger">
+                <span data-i18n="faq.q2">What are your support hours?</span>
+                <svg class="acc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" role="region">
+              <div class="acc-panel-inner">
+                <p data-i18n="faq.a2">We are online 24 hours a day, 7 days a week.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-item" data-acc-id="reply">
+            <h3 class="acc-heading">
+              <button type="button" class="acc-trigger">
+                <span data-i18n="faq.q3">How fast will I get a reply?</span>
+                <svg class="acc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </h3>
+            <div class="acc-panel" role="region">
+              <div class="acc-panel-inner">
+                <p data-i18n="faq.a3">Usually within about 5 minutes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> Mahar Maung. <span data-i18n="footer.rights">All rights reserved.</span></div>
+  </footer>
+
+  <!-- ================= CONTACT CHANNEL MODAL / BOTTOM SHEET =================
+       One reusable element for all platforms. Content is rendered by script.js
+       from CONTACT_CHANNELS. Desktop = centered popup, mobile = bottom sheet. -->
+  <div class="mm-modal" id="mmModal" aria-hidden="true">
+    <div class="mm-modal-backdrop" data-mm-close></div>
+    <div class="mm-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mmModalTitle">
+      <div class="mm-modal-handle" aria-hidden="true"></div>
+      <div class="mm-modal-header">
+        <img class="mm-modal-icon" id="mmModalIcon" alt="" />
+        <h2 class="mm-modal-title" id="mmModalTitle">
+          <span class="mm-modal-title-gold"></span><span class="mm-modal-title-rest"></span>
+        </h2>
+        <button type="button" class="mm-modal-close" data-mm-close aria-label="Close">✕</button>
+      </div>
+      <div class="mm-modal-list" id="mmModalList"></div>
+      <p class="mm-modal-footer" id="mmModalFooter"></p>
+    </div>
+  </div>
+
+  <!-- ================= ODDS GUIDE EXAMPLE MODAL / BOTTOM SHEET =================
+       Shares the .mm-modal styles/behaviour; content comes from ODDS_GUIDE_DATA. -->
+  <div class="mm-modal og-modal" id="ogModal" aria-hidden="true">
+    <div class="mm-modal-backdrop" data-mm-close></div>
+    <div class="mm-modal-panel" role="dialog" aria-modal="true" aria-labelledby="ogModalTitle">
+      <div class="mm-modal-handle" aria-hidden="true"></div>
+      <div class="mm-modal-header">
+        <span class="og-modal-num" id="ogModalNum">01</span>
+        <h2 class="mm-modal-title" id="ogModalTitle">
+          <span class="mm-modal-title-gold"></span><span class="mm-modal-title-rest"></span>
+        </h2>
+        <button type="button" class="mm-modal-close" data-mm-close aria-label="Close">✕</button>
+      </div>
+      <div class="mm-modal-list og-ex" id="ogModalBody"></div>
+      <p class="mm-modal-footer" id="ogModalFooter"></p>
+    </div>
+  </div>
+
+  <!-- content: config → defaults → loader (Firebase) → site -->
+  <script src="firebase-config.js"></script>
+  <script src="content.default.js"></script>
+  <script src="content-loader.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

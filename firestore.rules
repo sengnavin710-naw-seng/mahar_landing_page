@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// =========================================================
+// Mahar Maung — Firestore security rules
+//   site/published : public read, OWNER write
+//   site/draft     : any admin read/write
+//   history/*      : admins read, OWNER create/delete
+//   admins/*       : admin reads own doc, OWNER manages all
+// =========================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function adminDoc() { return /databases/$(database)/documents/admins/$(request.auth.uid); }
+    function isAdmin()  { return signedIn() && exists(adminDoc()); }
+    function isOwner()  { return isAdmin() && get(adminDoc()).data.role == 'owner'; }
+    function validContent() {
+      return request.resource.data.json is string
+          && request.resource.data.json.size() < 1000000;
+    }
+
+    match /site/published {
+      allow read: if true;
+      allow write: if isOwner() && validContent();
+    }
+
+    match /site/draft {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && validContent()
+                   // editors may only mark drafts as "pending" (submit for review)
+                   && (isOwner() || request.resource.data.status == 'pending');
+    }
+
+    match /history/{id} {
+      allow read: if isAdmin();
+      allow create: if isOwner() && validContent();
+      allow delete: if isOwner();
+      allow update: if false;
+    }
+
+    match /admins/{uid} {
+      allow read: if isAdmin() && (request.auth.uid == uid || isOwner());
+      allow create, update: if isOwner()
+                            && request.resource.data.role in ['owner', 'editor'];
+      // owners cannot delete their own access (prevents lock-out)
+      allow delete: if isOwner() && request.auth.uid != uid;
+    }
+
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

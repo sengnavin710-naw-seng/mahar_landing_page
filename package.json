@@ -1,0 +1,11 @@
+{
+  "name": "mahar-contact",
+  "private": true,
+  "description": "Mahar Maung contact site + Admin Dashboard (static, Firebase)",
+  "scripts": {
+    "emulators": "firebase emulators:start --project demo-mahar --import=.emulator-data --export-on-exit",
+    "seed": "node tools/emulator.js seed",
+    "test:rules": "node tools/emulator.js test",
+    "reset": "node tools/emulator.js reset"
+  }
+}

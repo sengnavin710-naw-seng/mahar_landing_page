@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Mahar Maung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- ================= LOGIN ================= -->
+  <div class="ad-login" id="adLogin">
+    <div class="ad-login-card">
+      <img src="../assets/logo.jpg" alt="" class="ad-login-logo" />
+      <h1>Admin <span>Dashboard</span></h1>
+
+      <form id="adLoginForm" class="ad-login-form" hidden>
+        <label class="ad-label" for="adEmail">Email</label>
+        <input id="adEmail" class="ad-input" type="email" autocomplete="username" required />
+        <label class="ad-label" for="adPassword">Password</label>
+        <input id="adPassword" class="ad-input" type="password" autocomplete="current-password" required />
+        <button type="submit" class="ad-btn ad-btn--gold ad-btn--block">Sign in</button>
+        <button type="button" class="ad-link" id="adForgot">Forgot password?</button>
+      </form>
+
+      <div id="adSetupNote" class="ad-setup" hidden>
+        <p><strong>Firebase is not connected yet.</strong></p>
+        <p>Fill in <code>firebase-config.js</code> (see <code>ADMIN_SETUP.md</code>) to enable login, saving and image uploads for the live site.</p>
+        <button type="button" class="ad-btn ad-btn--ghost ad-btn--block" id="adDemoBtn">Try demo mode (this browser only)</button>
+      </div>
+
+      <p class="ad-error" id="adLoginError" role="alert"></p>
+    </div>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div class="ad-app" id="adApp" hidden>
+    <!-- Sidebar (vanilla port of shadcn/ui Sidebar, collapsible="icon") — built by sidebar.js -->
+    <aside class="ad-side sb" id="adSide" data-state="expanded" aria-label="Admin navigation">
+      <div class="sb-header" id="sbHeader"></div>
+      <nav class="sb-content" id="adNav" aria-label="Sections"></nav>
+      <div class="sb-footer" id="sbUser"></div>
+      <button type="button" class="sb-rail" tabindex="-1" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)"></button>
+    </aside>
+    <div class="ad-scrim" onclick="document.body.classList.remove('ad-side-open')"></div>
+
+    <main class="ad-main">
+      <header class="ad-top">
+        <button type="button" class="ad-trigger" data-sidebar-trigger aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)">
+          <svg class="ad-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <span class="ad-top-sep" aria-hidden="true"></span>
+        <div class="ad-top-title">
+          <h2 id="adSecTitle"></h2>
+          <span class="ad-status" id="adStatus"></span>
+        </div>
+        <div class="ad-top-actions">
+          <button type="button" class="ad-btn ad-btn--ghost ad-preview-toggle" id="adPreviewToggle">👁 Preview</button>
+          <a class="ad-btn ad-btn--ghost" href="../index.html" target="_blank" rel="noopener">Open site ↗</a>
+          <button type="button" class="ad-btn ad-btn--ghost" id="adSave" disabled>Save draft</button>
+          <button type="button" class="ad-btn ad-btn--gold" id="adPublish" hidden>Publish</button>
+        </div>
+      </header>
+      <div class="ad-demo-banner" id="adDemoBanner" hidden>
+        Demo mode — changes are stored in this browser only. Connect Firebase to publish for real visitors.
+      </div>
+      <div class="ad-body" id="adBody">
+        <p class="ad-sec-desc" id="adSecDesc"></p>
+        <div id="adSecBody"></div>
+      </div>
+    </main>
+
+    <section class="ad-preview" aria-label="Live preview">
+      <div class="ad-preview-bar">
+        <strong>Live preview</strong>
+        <div class="ad-seg">
+          <button type="button" class="is-active" data-device="desktop">Desktop</button>
+          <button type="button" data-device="mobile">Mobile</button>
+        </div>
+        <div class="ad-seg">
+          <button type="button" class="is-active" data-plang="en">EN</button>
+          <button type="button" data-plang="my">MY</button>
+        </div>
+        <button type="button" class="ad-icon-btn ad-preview-close" onclick="document.body.classList.remove('ad-preview-open')" aria-label="Close preview">✕</button>
+      </div>
+      <!-- mock browser chrome: shows the favicon + site title as a real tab would -->
+      <div class="ad-browser" id="adBrowser" aria-label="Browser tab preview">
+        <div class="ad-browser-tabs">
+          <span class="ad-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="ad-browser-tab">
+            <span class="ad-browser-favicon" id="adTabIcon"></span>
+            <span class="ad-browser-title" id="adTabTitle"></span>
+            <span class="ad-browser-x" aria-hidden="true">×</span>
+          </div>
+          <span class="ad-browser-new" aria-hidden="true">+</span>
+        </div>
+        <div class="ad-browser-bar">
+          <span class="ad-browser-nav" aria-hidden="true">‹ › ↻</span>
+          <div class="ad-browser-url">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="adTabUrl"></span>
+          </div>
+        </div>
+      </div>
+      <div class="ad-preview-stage" id="adPreviewStage" data-device="desktop">
+        <iframe id="adPreviewFrame" title="Site preview"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <div class="ad-toasts" id="adToast" aria-live="polite"></div>
+
+  <script src="../firebase-config.js"></script>
+  <script src="../content.default.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
