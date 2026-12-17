@@ -5,6 +5,7 @@ rules_version = '2';
 //   uploads/*  : general images (league logos, mascot, icons…)
 //   logos/*    : site logo      (Admin → Site Logo & Identity)
 //   favicons/* : browser-tab icon
+//   icons/contact_* : contact button icons
 //   All public-read (they are shown on the site); only admins may
 //   upload, images only, < 5 MB. Files are never overwritten.
 // =========================================================
@@ -21,6 +22,11 @@ service firebase.storage {
       allow read: if folder in ['uploads', 'logos', 'favicons'];
       allow create: if folder in ['uploads', 'logos', 'favicons'] && isAdminUpload();
       allow update, delete: if false;
+    }
+
+    match /icons/{file} {
+      allow read: if file.matches('contact_(telegram|facebook|line)-.+');
+      allow create: if file.matches('contact_(telegram|facebook|line)-.+') && isAdminUpload();
     }
 
     match /{allPaths=**} {

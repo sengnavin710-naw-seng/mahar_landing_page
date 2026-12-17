@@ -30,9 +30,7 @@ function safeHTML(s) {
     .replace(/&lt;\/a&gt;/gi, "</a>");
 }
 
-/* block javascript: & co. in admin-edited links / images */
-const safeURL = (u, fallback = "#") =>
-  /^(https?:|tg:|line:|mailto:|tel:|fb-messenger:|viber:|whatsapp:)/i.test(String(u || "").trim()) ? String(u).trim() : fallback;
+/* Validate admin-edited image sources. */
 const safeSrc = (u) => {
   const s = String(u || "").trim();
   return /^(https?:|data:image\/|blob:)/i.test(s) || /^[\w./-]+$/.test(s) ? s : "";
@@ -161,9 +159,6 @@ function createSheet(modal) {
 /* =========================================================
    CONTACT CHANNEL MODAL / BOTTOM SHEET
    Data: content.contact = { platforms, channels, modal }
-     • 2+ enabled channels → "Multiple Channels" badge + picker
-     • 1 enabled channel   → button opens that URL directly
-     • 0 enabled channels  → button hidden
    ========================================================= */
 const ContactModal = (() => {
   const modal = document.getElementById("mmModal");
@@ -181,37 +176,36 @@ const ContactModal = (() => {
   let current = null; // platform key currently shown
 
   const t = () => data.modal[S.lang] || data.modal.en || {};
-  const enabledChannels = (platform) =>
-    (data.channels[platform] || []).filter((c) => c && c.enabled === true && c.url);
+  const action = (platform) => window.ContactSettings.platformAction(data.platforms[platform], data.channels[platform], platform);
 
   /* ---------- main buttons: badge / direct link / modal ---------- */
   function setupButtons() {
     document.querySelectorAll(".cbtn[data-contact]").forEach((btn) => {
       // "messenger" kept as an alias for older markup
       const platform = btn.dataset.contact === "messenger" ? "facebook" : btn.dataset.contact;
-      const channels = enabledChannels(platform);
+      const { available, mode, visible } = action(platform);
       const meta = data.platforms[platform] || {};
       btn.dataset.platform = platform;
       btn.querySelector(".mm-multi-badge")?.remove();
       btn.style.display = "";
 
       const icon = btn.querySelector(".cbtn__icon");
-      if (icon && meta.icon) icon.src = safeSrc(meta.icon) || icon.src;
+      if (icon) icon.src = safeSrc(meta.icon) || window.ContactSettings.platforms[platform]?.icon || icon.src;
       const name = btn.querySelector("strong");
-      if (name && meta.name) name.textContent = meta.name;
+      if (name) name.textContent = meta.name || window.ContactSettings.platforms[platform]?.name || platform;
 
-      if (channels.length === 0) {
+      btn.removeAttribute("aria-haspopup");
+      delete btn.dataset.multi;
+      if (!visible) {
         btn.style.display = "none";
+        btn.removeAttribute("href");
         return;
       }
 
-      if (channels.length === 1) {
-        // single channel → plain link, no modal
-        btn.href = safeURL(channels[0].url);
+      if (mode === "direct") {
+        btn.href = window.ContactSettings.channelUrl(available[0].url, platform);
         btn.target = "_blank";
         btn.rel = "noopener noreferrer";
-        btn.removeAttribute("aria-haspopup");
-        delete btn.dataset.multi;
         return;
       }
 
@@ -243,10 +237,10 @@ const ContactModal = (() => {
     closeBtn.setAttribute("aria-label", txt.close || "Close");
 
     listEl.innerHTML = "";
-    enabledChannels(current).forEach((ch) => {
+    action(current).available.forEach((ch) => {
       const a = document.createElement("a");
       a.className = "mm-modal-card";
-      a.href = safeURL(ch.url);
+      a.href = window.ContactSettings.channelUrl(ch.url, current);
       a.target = "_blank";
       a.rel = "noopener noreferrer";
 
@@ -281,7 +275,8 @@ const ContactModal = (() => {
   }
 
   function open(platform, trigger) {
-    if (!data.platforms[platform]) return;
+    const { visible, mode } = action(platform);
+    if (!visible || mode !== "picker") return;
     current = platform;
     renderModal();
     sheet.open(trigger);
@@ -298,7 +293,11 @@ const ContactModal = (() => {
     render(contact) {
       data = contact || data;
       setupButtons();
-      if (sheet.isOpen()) renderModal();
+      if (sheet.isOpen()) {
+        const { visible, mode } = action(current);
+        if (visible && mode === "picker") renderModal();
+        else sheet.close();
+      }
     },
     setLang() {
       document.querySelectorAll(".mm-multi-badge").forEach((b) => (b.textContent = t().badge || ""));
@@ -762,6 +761,18 @@ document.getElementById("langToggle").addEventListener("click", () => {
   setLang(document.documentElement.lang === "en" ? "my" : "en");
 });
 
+function scrollPreviewTo(element, { center = false } = {}) {
+  if (!element) return;
+  const rect = element.getBoundingClientRect();
+  const viewportHeight = document.documentElement.clientHeight;
+  const offset = center ? (viewportHeight - rect.height) / 2 : 0;
+  // scrollIntoView can also scroll the dashboard that contains this iframe.
+  window.scrollTo({
+    top: window.scrollY + rect.top - offset,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
 /* =========================================================
    EDIT HIGHLIGHT (Admin preview only)
    Draws a dashed amber box + "✏️ Editing: …" tag around every
@@ -775,7 +786,8 @@ const EditHighlight = (() => {
 
   function targets() {
     if (!state || !state.prefix) return [];
-    return [...document.querySelectorAll(`[data-i18n^="${CSS.escape(state.prefix)}."]`)].filter((el) => {
+    const selector = state.prefix === "contact-buttons" ? ".contact-buttons .cbtn" : `[data-i18n^="${CSS.escape(state.prefix)}."]`;
+    return [...document.querySelectorAll(selector)].filter((el) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     });
@@ -802,6 +814,7 @@ const EditHighlight = (() => {
     const pad = 8;
     // fixed positioning → follows sticky elements (nav) and scrolling
     Object.assign(box.style, { left: l - pad + "px", top: t - pad + "px", width: r - l + pad * 2 + "px", height: b - t + pad * 2 + "px" });
+    box.classList.toggle("editing-highlight-contact", state.prefix === "contact-buttons");
     box.querySelector(".mm-edit-tag").textContent = "✏️ " + (state.label || "Editing");
     box.hidden = false;
   }
@@ -816,10 +829,7 @@ const EditHighlight = (() => {
         if (box) box.hidden = true;
         return;
       }
-      if (next.scroll) {
-        const first = targets()[0];
-        if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+      if (next.scroll) scrollPreviewTo(targets()[0], { center: true });
       schedule();
     },
     refresh: schedule, // after re-renders (texts may change size)
@@ -953,7 +963,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
       if (e.data && e.data.type === "mm-preview-lang") setLang(e.data.lang);
       if (e.data && e.data.type === "mm-preview-highlight") EditHighlight.set(e.data);
       if (e.data && e.data.type === "mm-preview-scroll" && /^#[\w-]+$/.test(e.data.target || "")) {
-        document.querySelector(e.data.target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        scrollPreviewTo(document.querySelector(e.data.target));
       }
     });
     window.parent.postMessage({ type: "mm-preview-ready" }, location.origin);

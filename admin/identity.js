@@ -51,25 +51,19 @@ function imageSize(src) {
 /* ---------------------------------------------------------
    small building blocks
    --------------------------------------------------------- */
-/* pill segmented control (radio group). activeSuffix → e.g. "Left (Active)" */
-function segmented({ name, value, options, onChange, activeSuffix = "" }) {
+/* pill segmented control (radio group) */
+function segmented({ name, value, options, onChange }) {
   const root = h("div", { class: "idn-seg", role: "radiogroup" });
-  const labels = [];
-  const paint = (current) => labels.forEach(([val, txt, el]) => (el.textContent = txt + (val === current ? activeSuffix : "")));
   options.forEach(([val, label, ico]) => {
     const id = `${name}-${val}`;
     const input = h("input", { type: "radio", name, id, value: val, class: "idn-seg-input" });
     input.checked = val === value;
-    const txt = h("span", {}, label);
-    labels.push([val, label, txt]);
     input.addEventListener("change", () => {
       if (!input.checked) return;
-      paint(val);
       onChange(val);
     });
-    root.append(input, h("label", { for: id, class: "idn-seg-btn" }, ico && icon(ico), txt));
+    root.append(input, h("label", { for: id, class: "idn-seg-btn" }, ico && icon(ico), h("span", {}, label)));
   });
-  paint(value);
   return root;
 }
 
@@ -405,7 +399,6 @@ export const identity = {
             name: "logo-align",
             value: b.logoAlign,
             options: [["left", "Left", "alignLeft"], ["center", "Center", "alignCenter"]],
-            activeSuffix: " (Active)",
             onChange: (v) => {
               b.logoAlign = v;
               change();

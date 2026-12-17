@@ -5,11 +5,11 @@
    ctx = { content, change(), upload(file), role, isOwner,
            backend, rerender(), loadContent(obj) }
    ========================================================= */
-import { h, card, text, number, select, toggle, color, bilingual, bilingualFn, image, list, toast, isSafeUrl, slug } from "./ui.js";
+import { h, card, text, number, select, toggle, color, bilingual, bilingualFn, image, list, toast, slug } from "./ui.js";
 import { identity } from "./identity.js";
 import { texts } from "./texts.js";
 
-const urlCheck = (v) => (isSafeUrl(v) ? "" : "Link must start with https://, tg://, line:// …");
+import { contact } from "./contact.js";
 
 /* LOGO & IDENTITY → see identity.js */
 
@@ -17,100 +17,6 @@ const urlCheck = (v) => (isSafeUrl(v) ? "" : "Link must start with https://, tg:
    TEXTS (i18n dictionaries)
    --------------------------------------------------------- */
 /* → see texts.js (Website Text Editor) */
-
-/* ---------------------------------------------------------
-   CONTACT BUTTONS
-   --------------------------------------------------------- */
-const contact = {
-  id: "contact",
-  icon: "message",
-  group: "content",
-  badge: (c) => Object.values(c.contact.channels).flat().filter((x) => x && x.enabled && x.url).length,
-  title: "Contact Buttons",
-  desc: "Channels behind the Telegram / Facebook / LINE buttons. 2+ enabled channels → the button opens a picker; 1 → opens the link directly; 0 → button hidden.",
-  preview: "#contact",
-  render({ content: c, change, upload }) {
-    const { platforms, channels, modal } = c.contact;
-    const platformCards = Object.keys(platforms).map((key) => {
-      const p = platforms[key];
-      const arr = (channels[key] ||= []);
-      const counter = h("span", { class: "ad-pill" });
-      const updateCounter = () => {
-        const n = arr.filter((x) => x.enabled && x.url).length;
-        counter.textContent = n === 0 ? "hidden" : n === 1 ? "direct link" : `${n} channels → picker`;
-      };
-      updateCounter();
-      const changed = () => {
-        updateCounter();
-        change();
-      };
-      return card(
-        null,
-        null,
-        h("div", { class: "ad-card-head" }, h("h3", { class: "ad-card-title" }, p.name || key), counter),
-        h(
-          "div",
-          { class: "ad-grid-2" },
-          text({ label: "Button name", value: p.name, onChange: (v) => ((p.name = v), changed()) }),
-          image({ label: "Icon", value: p.icon, upload, onChange: (v) => ((p.icon = v), changed()) })
-        ),
-        h("div", { class: "ad-sub" }, "Channels"),
-        list({
-          items: arr,
-          onChange: changed,
-          addLabel: "+ Add channel",
-          title: (ch) => `${ch.enabled ? "🟢" : "⚪"} ${ch.title_en || "(untitled)"}`,
-          create: () => ({ title_en: "New channel", title_my: "", url: "https://", status: "Active", enabled: true }),
-          render: (ch) =>
-            h(
-              "div",
-              {},
-              h(
-                "div",
-                { class: "ad-grid-2" },
-                text({ label: "Name (EN)", value: ch.title_en, onChange: (v) => ((ch.title_en = v), changed()) }),
-                text({ label: "Name (MY)", value: ch.title_my, onChange: (v) => ((ch.title_my = v), changed()) })
-              ),
-              text({ label: "Link URL", type: "url", value: ch.url, validate: urlCheck, onChange: (v) => ((ch.url = v), changed()) }),
-              h(
-                "div",
-                { class: "ad-grid-2" },
-                select({ label: "Status badge", value: ch.status, options: ["Active", "Online"], onChange: (v) => ((ch.status = v), changed()) }),
-                toggle({ label: "Enabled (visible on site)", checked: ch.enabled, onChange: (v) => ((ch.enabled = v), changed()) })
-              )
-            ),
-        })
-      );
-    });
-
-    const m = (l) => (modal[l] ||= { status: {} });
-    const modalField = (label, key, hint) =>
-      bilingualFn({ label, hint, get: (l) => m(l)[key], set: (l, v) => ((m(l)[key] = v), change()) });
-    const statusField = (label, key) =>
-      bilingualFn({
-        label,
-        get: (l) => (m(l).status ||= {})[key],
-        set: (l, v) => (((m(l).status ||= {})[key] = v), change()),
-      });
-
-    return h(
-      "div",
-      {},
-      platformCards,
-      card(
-        "Picker texts",
-        "Texts inside the channel picker popup. {p} is replaced with the platform name.",
-        modalField("Badge on button", "badge"),
-        modalField("Title (gold part)", "titleGold", "e.g. Select {p}"),
-        modalField("Title (white part)", "titleRest"),
-        modalField("Footer caption", "footer"),
-        modalField("Close button label", "close"),
-        statusField("Status: Active", "Active"),
-        statusField("Status: Online", "Online")
-      )
-    );
-  },
-};
 
 /* ---------------------------------------------------------
    MASCOT

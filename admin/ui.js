@@ -4,6 +4,8 @@
    the content object and then call ctx.change().
    ========================================================= */
 
+import { icon } from "./icons.js";
+
 /* h("div", { class: "x", onclick: fn }, child, "text", [children]) */
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -101,6 +103,17 @@ export function toggle({ label, checked, onChange, hint }) {
     { class: "ad-field ad-field--inline" },
     h("label", { class: "ad-switch", for: id }, input, h("span", { class: "ad-switch-track" }), h("span", {}, label)),
     hint && h("small", { class: "ad-hint" }, hint)
+  );
+}
+
+export function previewHighlightToggle({ label, checked, onChange }) {
+  const id = nextId();
+  const input = h("input", { type: "checkbox", id, class: "idn-switch-input" });
+  input.checked = checked;
+  input.addEventListener("change", () => onChange(input.checked));
+  return h("label", { class: "ad-preview-hl-toggle", for: id },
+    icon("zap"), h("span", {}, label), input,
+    h("span", { class: "idn-switch", "aria-hidden": "true" })
   );
 }
 

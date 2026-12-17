@@ -323,6 +323,7 @@ function updateStatus() {
   else if (m.status === "pending") [txt, cls] = ["Waiting for owner review", "info"];
   else if (m.status === "new") [txt, cls] = ["Not published yet — site uses built-in content", "info"];
   else if (m.status === "draft") [txt, cls] = ["Draft saved — not published", "info"];
+  else if (App.section === "contact") [txt, cls] = [App.backend.demo ? "Published · Demo preview" : "Published · Live on site", "ok"];
   else [txt, cls] = ["Published — live site is up to date", "ok"];
   s.textContent = txt;
   s.className = `ad-status ad-status--${cls}`;
@@ -402,7 +403,12 @@ function goToCard(i) {
   const card = subCards[i];
   if (!card) return;
   card.dispatchEvent(new CustomEvent("sb-activate")); // sections may expand / activate the card
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  const editor = $("adBody");
+  const gap = parseFloat(getComputedStyle(card).scrollMarginTop) || 0;
+  editor.scrollTo({
+    top: editor.scrollTop + card.getBoundingClientRect().top - editor.getBoundingClientRect().top - gap,
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
   card.classList.remove("is-flash");
   void card.offsetWidth;
   card.classList.add("is-flash");
@@ -462,7 +468,10 @@ async function signOutFlow() {
 }
 function renderSection() {
   const s = SECTIONS.find((x) => x.id === App.section) || SECTIONS[0];
-  $("adSecTitle").textContent = s.title;
+  const title = $("adSecTitle");
+  const status = $("adStatus");
+  title.after(status);
+  title.textContent = s.id === "contact" ? "Mahar Maung Admin" : s.title;
   $("adSecDesc").textContent = s.desc || "";
   $("adSecDesc").hidden = !!s.hideDesc || !s.desc;
   const body = $("adSecBody");
@@ -487,6 +496,9 @@ function renderSection() {
       },
     })
   );
+  const contactHeading = $("contactHeading");
+  if (contactHeading) contactHeading.append(status);
+  updateStatus();
   $("adBody").scrollTop = 0;
   Preview.scrollTo(s.preview);
   updateBrowserTab();
