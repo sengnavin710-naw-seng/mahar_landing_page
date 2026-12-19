@@ -1062,3 +1062,29 @@ select.ad-input { cursor: pointer; }
 .faq-card-header .ad-ico { width: 15px; height: 15px; }
 .faq-card.is-drop-target { border-color: var(--idn-amber); box-shadow: inset 0 2px var(--idn-amber); }
 .faq-card .ad-input { background: #120e0b; border-color: #4b392c; }
+
+/* Phone layout: keep the editor and its actions available without the preview. */
+@media (max-width: 860px) {
+  .ad-app, .ad-app.is-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .ad-preview, .ad-preview-toggle { display: none !important; }
+  .ad-main, .ad-body { min-width: 0; }
+  .ad-top { gap: 10px; padding: 10px 14px; }
+  .ad-top-title { gap: 8px; }
+  .ad-top-actions { gap: 8px; }
+  .ad-top-actions .ad-btn { min-height: 42px; }
+  .ad-body { padding: 14px 14px max(32px, env(safe-area-inset-bottom)); }
+  .ad-body :is(input:not([type="checkbox"]):not([type="range"]):not([type="color"]), textarea, select, .rich-input) {
+    font-size: 16px;
+  }
+  .ad-body :is(.ad-card, .platform-card, .faq-card) { min-width: 0; }
+  .ad-side-open .sb { overflow-y: auto; }
+}
+@media (max-width: 560px) {
+  .ad-top-actions { width: 100%; }
+  .ad-top-actions .ad-btn { flex: 1; }
+  .ad-bi-grid, .odds-admin-translations .ad-bi-grid,
+  .odds-admin-card-editor .ad-row-edit { grid-template-columns: minmax(0, 1fr); }
+  .ad-body .ad-card { padding: 12px; }
+  .ad-body { padding-inline: 10px; }
+  .ad-status { white-space: normal; }
+}
